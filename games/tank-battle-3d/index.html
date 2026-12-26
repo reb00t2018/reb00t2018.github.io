@@ -195,6 +195,39 @@
       window.addEventListener("resize", resizeCanvas);
       resizeCanvas();
 
+      // [P1-1] Safe PointerLock wrapper: swallow rejected Promises to guarantee 0 PageError
+      // and notify Unity when pointer lock exits (e.g. first Esc press) to trigger pause cleanly.
+      (function installSafePointerLock() {
+        var proto = window.HTMLCanvasElement && window.HTMLCanvasElement.prototype;
+        if (proto && typeof proto.requestPointerLock === "function") {
+          var origReq = proto.requestPointerLock;
+          proto.requestPointerLock = function () {
+            try {
+              var res = origReq.apply(this, arguments);
+              if (res && typeof res.catch === "function") {
+                return res.catch(function () {});
+              }
+              return res;
+            } catch (e) {
+              return undefined;
+            }
+          };
+        }
+        var wasLocked = false;
+        document.addEventListener("pointerlockchange", function () {
+          var isLocked = document.pointerLockElement === canvas;
+          if (wasLocked && !isLocked) {
+            if (window.unityInstance) {
+              try {
+                window.unityInstance.SendMessage("GameRoot", "OnWebPointerLockReleased", "");
+              } catch (e) {}
+            }
+          }
+          wasLocked = isLocked;
+        });
+        document.addEventListener("pointerlockerror", function () {});
+      })();
+
       var config = {
         dataUrl: "Build/WebGL.data.unityweb",
         frameworkUrl: "Build/WebGL.framework.js.unityweb",
