@@ -192,7 +192,7 @@
     });
 
     window.addEventListener('resize', function () {
-      if (window.innerWidth > 920 && nav.classList.contains('open')) {
+      if (window.innerWidth > 1020 && nav.classList.contains('open')) {
         setMenu(false);
       }
     });

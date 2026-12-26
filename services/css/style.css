@@ -343,6 +343,7 @@ html[data-theme="light"] .icon-moon { display: none; }
   border-radius: 10px;
   font-size: 15px;
   color: var(--muted);
+  white-space: nowrap;
   transition: color 0.18s ease, background-color 0.18s ease;
 }
 
@@ -1820,7 +1821,7 @@ html[data-theme="light"] .orb {
   }
 }
 
-@media (max-width: 920px) {
+@media (max-width: 1020px) {
   :root {
     --header-h: 66px;
   }

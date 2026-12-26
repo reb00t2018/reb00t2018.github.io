@@ -125,6 +125,8 @@ img { max-width: 100%; height: auto; border-radius: var(--radius); }
   padding: 5px 12px;
   color: var(--text-secondary);
   border-radius: var(--radius-sm);
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.15s;
 }
 .nav-tab:hover { color: var(--text); background: var(--bg-secondary); text-decoration: none; }
@@ -824,6 +826,13 @@ img { max-width: 100%; height: auto; border-radius: var(--radius); }
    RESPONSIVE
    ============================================================ */
 @media (max-width: 860px) {
+  .nav-tabs {
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
   .layout { flex-direction: column; gap: 0; }
   .sidebar {
     width: 100%; position: static;
@@ -833,7 +842,7 @@ img { max-width: 100%; height: auto; border-radius: var(--radius); }
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 20px;
   }
-  .widget { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .widget { border-bottom: none; margin-bottom: 0; padding-bottom: 0; min-width: 0; }
   .main-content { padding-bottom: 16px; }
   .hero { padding: 24px 16px 20px; }
   .hero-name { font-size: 1.3rem; }
@@ -841,7 +850,7 @@ img { max-width: 100%; height: auto; border-radius: var(--radius); }
 }
 
 @media (max-width: 520px) {
-  .nav-inner { padding: 0 10px; }
+  .nav-inner { padding: 0 10px; gap: 8px; }
   .nav-brand { font-size: 0.82rem; }
   .nav-tab { font-size: 0.7rem; padding: 4px 8px; }
   .nav-icon { display: none; }
@@ -851,6 +860,6 @@ img { max-width: 100%; height: auto; border-radius: var(--radius); }
   .post-detail-title { font-size: 1.2rem; }
   .post-card { padding: 12px 14px; }
   .post-card-title { font-size: 0.84rem; }
-  .sidebar { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .section-header { flex-direction: column; gap: 2px; }
 }
