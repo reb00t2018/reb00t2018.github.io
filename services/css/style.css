@@ -837,7 +837,7 @@ html[data-theme="light"] .orb {
 
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 22px;
 }
 
@@ -994,6 +994,127 @@ html[data-theme="light"] .orb {
   margin-top: 28px;
   text-align: center;
   color: var(--muted);
+}
+
+/* ---------- 关于我 / 顾问背景 ---------- */
+.about {
+  background: linear-gradient(180deg, transparent, var(--bg-soft) 12%, var(--bg-soft) 88%, transparent);
+}
+
+.about-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.about-story {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 30px 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+}
+
+.about-tag {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.about-story h3 {
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.about-story p {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.about-points {
+  display: grid;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+
+.about-points li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.about-points li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  transform: rotate(45deg);
+}
+
+.about-story .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.about-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.about-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.about-badge {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.about-card h3 {
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.about-card p {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.75;
 }
 
 /* ---------- 服务流程 ---------- */
@@ -1457,6 +1578,49 @@ html[data-theme="light"] .orb {
   outline-offset: 2px;
 }
 
+.gen-career-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gen-field-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gen-field-inline > span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.gen-field-inline input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.gen-field-inline input::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.gen-field-inline input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 .gen-field {
   margin-bottom: 16px;
 }
@@ -1792,8 +1956,25 @@ html[data-theme="light"] .orb {
 .js .service-card.reveal:nth-child(4) { transition-delay: 0.06s; }
 .js .service-card.reveal:nth-child(5) { transition-delay: 0.12s; }
 .js .service-card.reveal:nth-child(6) { transition-delay: 0.18s; }
+.js .service-card.reveal:nth-child(7) { transition-delay: 0.06s; }
+.js .service-card.reveal:nth-child(8) { transition-delay: 0.12s; }
 
 /* ---------- 响应式 ---------- */
+@media (max-width: 1240px) {
+  .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nav-list {
+    gap: 2px;
+  }
+
+  .nav-link {
+    padding: 8px 10px;
+    font-size: 14.5px;
+  }
+}
+
 @media (max-width: 1100px) {
   .hero-inner {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
@@ -1817,6 +1998,10 @@ html[data-theme="light"] .orb {
   }
 
   .contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1938,6 +2123,10 @@ html[data-theme="light"] .orb {
   }
 
   .gen-field textarea {
+    font-size: 16px;
+  }
+
+  .gen-field-inline input {
     font-size: 16px;
   }
 }
@@ -2195,6 +2384,10 @@ html[data-theme="light"] .orb {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .gen-career-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .contact-card {
     padding: 20px 16px;
   }
@@ -2263,6 +2456,18 @@ html[data-theme="light"] .orb {
 
   .floating-panel {
     width: min(280px, calc(100vw - 28px));
+  }
+
+  .about-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-story {
+    padding: 22px 18px;
+  }
+
+  .about-story h3 {
+    font-size: 20px;
   }
 
   .toast {

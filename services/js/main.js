@@ -375,6 +375,9 @@
 
     var checkboxes = $$('input[name="service"]', form);
     var briefInput = $('#needBrief');
+    var careerTarget = $('#careerTarget');
+    var careerStage = $('#careerStage');
+    var careerGoal = $('#careerGoal');
     var errorEl = $('#genError');
     var resultEl = $('#genResult');
     var previewEl = $('#genPreview');
@@ -382,16 +385,29 @@
     var resetBtn = $('#resetNeedBtn');
     var currentText = '';
 
+    var CAREER_SERVICES = ['学生简历评估', '职业生涯建议'];
+
     function buildText() {
       var services = [];
       checkboxes.forEach(function (box) {
         if (box.checked) services.push(box.value);
       });
       var brief = briefInput ? briefInput.value.trim() : '';
+      var career = {
+        target: careerTarget ? careerTarget.value.trim() : '',
+        stage: careerStage ? careerStage.value.trim() : '',
+        goal: careerGoal ? careerGoal.value.trim() : ''
+      };
+      var hasCareerService = services.some(function (name) {
+        return CAREER_SERVICES.indexOf(name) !== -1;
+      });
+      var careerRelevant = hasCareerService || !!(career.target || career.stage || career.goal);
       return {
         services: services,
         brief: brief,
-        valid: services.length > 0 || brief.length > 0
+        career: career,
+        careerRelevant: careerRelevant,
+        valid: services.length > 0 || brief.length > 0 || careerRelevant
       };
     }
 
@@ -400,6 +416,11 @@
       lines.push('你好，我在企业官网看到你们的技术服务，想咨询：');
       lines.push('');
       lines.push('【意向服务】' + (data.services.length ? data.services.join('、') : '暂未确定，想先沟通'));
+      if (data.careerRelevant) {
+        lines.push('【目标岗位 / 方向】' + (data.career.target || '待补充'));
+        lines.push('【年级 / 届别或工作年限】' + (data.career.stage || '待补充'));
+        lines.push('【求职 / 发展方向】' + (data.career.goal || '待补充'));
+      }
       if (data.brief) {
         lines.push('【需求说明】' + data.brief);
       } else {
@@ -467,6 +488,18 @@
       });
     }
 
+    [careerTarget, careerStage, careerGoal].forEach(function (input) {
+      if (!input) return;
+      input.addEventListener('input', function () {
+        if (resultEl && !resultEl.hidden) {
+          generate({ quiet: true });
+        } else if (errorEl && !errorEl.hidden) {
+          var data = buildText();
+          if (data.valid) errorEl.hidden = true;
+        }
+      });
+    });
+
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         if (!currentText) {
@@ -524,11 +557,15 @@
           generator.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
+        var isCareer = CAREER_SERVICES.indexOf(serviceName) !== -1;
+        var focusTarget = isCareer && careerTarget ? careerTarget : briefInput;
         window.setTimeout(function () {
-          if (briefInput) briefInput.focus({ preventScroll: true });
+          if (focusTarget) focusTarget.focus({ preventScroll: true });
         }, 420);
 
-        showToast('已勾选「' + serviceName + '」并生成咨询文案，可继续补充需求', 'success');
+        showToast(isCareer
+          ? '已勾选「' + serviceName + '」并生成咨询模板，补充目标岗位/年级/求职方向即可'
+          : '已勾选「' + serviceName + '」并生成咨询文案，可继续补充需求', 'success');
       });
     });
   })();
@@ -577,6 +614,6 @@
   /* 暴露少量只读信息，便于自动化检查（不影响正常使用） */
   window.__REBOOT_SITE__ = {
     wechat: WECHAT_ID,
-    version: '1.0.0'
+    version: '1.1.0'
   };
 })();
