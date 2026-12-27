@@ -2,26 +2,60 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>钢铁先锋 3D — 3A 坦克大战</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b121c'/%3E%3Cpath d='M12 36h40v12H12z' fill='%23e7a63e'/%3E%3Crect x='20' y='22' width='22' height='14' rx='3' fill='%235ad2ff'/%3E%3Crect x='36' y='26' width='20' height='5' rx='2' fill='%23ffd46b'/%3E%3C/svg%3E">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
       background: radial-gradient(circle at 50% 35%, #1d2530 0%, #0b0f14 70%, #06080b 100%);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       color: #eef3f8;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    #safe-area-probe {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      visibility: hidden;
+      pointer-events: none;
     }
     #unity-container {
       position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
       overflow: hidden;
+      touch-action: none;
     }
     #unity-canvas {
       width: 100%;
@@ -29,14 +63,32 @@
       display: block;
       background: #090d12;
       cursor: crosshair;
+      touch-action: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
-    #back-to-blog {
+    body.mobile-mode #unity-canvas {
+      cursor: default;
+    }
+    #top-utility-bar {
       position: fixed;
-      top: 12px;
-      right: 14px;
+      top: max(12px, var(--sat));
+      right: max(14px, var(--sar));
       z-index: 9999;
       display: inline-flex;
       align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    body.mobile-mode #top-utility-bar {
+      top: max(6px, var(--sat));
+      right: max(8px, var(--sar));
+      gap: 6px;
+    }
+    .util-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       gap: 6px;
       padding: 7px 14px;
       border-radius: 6px;
@@ -50,13 +102,76 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      touch-action: manipulation;
       transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    #back-to-blog:hover {
+    body.mobile-mode .util-btn {
+      min-height: 40px;
+      min-width: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .util-btn:hover {
       background: rgba(235, 178, 72, 0.22);
       border-color: #ffcf6b;
       color: #ffffff;
       transform: translateY(-1px);
+    }
+    .util-btn:active {
+      transform: scale(0.95);
+    }
+    #mobile-fullscreen-btn {
+      display: none;
+      border-color: rgba(90, 210, 255, 0.65);
+      color: #8ee3ff;
+    }
+    body.mobile-mode.can-fullscreen #mobile-fullscreen-btn {
+      display: inline-flex;
+    }
+    #portrait-tip {
+      position: fixed;
+      left: 50%;
+      bottom: max(8px, var(--sab));
+      transform: translateX(-50%);
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 6px 14px;
+      border-radius: 999px;
+      background: rgba(10, 16, 24, 0.90);
+      border: 1px solid rgba(235, 178, 72, 0.65);
+      color: #f8dfa0;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: auto;
+    }
+    #portrait-tip.visible {
+      display: inline-flex;
+    }
+    #portrait-tip-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff3d1;
+      font-size: 17px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #portrait-tip-close:active {
+      background: rgba(235, 178, 72, 0.35);
     }
     #loading-overlay {
       position: fixed;
@@ -66,6 +181,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: max(16px, var(--sat)) max(16px, var(--sar)) max(16px, var(--sab)) max(16px, var(--sal));
       background: radial-gradient(ellipse at 50% 38%, rgba(36, 46, 62, 0.92) 0%, rgba(10, 14, 20, 0.98) 72%);
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
@@ -75,8 +191,8 @@
       pointer-events: none;
     }
     .loader-card {
-      width: min(460px, 88vw);
-      padding: 30px 32px 26px;
+      width: min(460px, 90vw);
+      padding: 26px 28px 22px;
       border-radius: 12px;
       background: linear-gradient(180deg, rgba(22, 29, 40, 0.92), rgba(11, 15, 22, 0.96));
       border: 1px solid rgba(235, 178, 72, 0.45);
@@ -92,7 +208,7 @@
       font-weight: 700;
     }
     .loader-title {
-      font-size: 32px;
+      font-size: clamp(24px, 6vw, 32px);
       font-weight: 800;
       letter-spacing: 4px;
       background: linear-gradient(180deg, #ffe7a8 0%, #e7a63e 55%, #b56f1a 100%);
@@ -103,7 +219,7 @@
     .loader-sub {
       font-size: 13px;
       color: #9cb0c9;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
     .progress-track {
       width: 100%;
@@ -130,8 +246,8 @@
       font-variant-numeric: tabular-nums;
     }
     .controls-hint {
-      margin-top: 18px;
-      padding-top: 14px;
+      margin-top: 16px;
+      padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 12px;
       color: #8296ad;
@@ -149,10 +265,25 @@
       text-align: left;
       word-break: break-word;
     }
+    @media (max-height: 440px) {
+      .loader-card { padding: 16px 22px 14px; }
+      .loader-sub { margin-bottom: 12px; }
+      .controls-hint { margin-top: 10px; padding-top: 8px; }
+    }
   </style>
 </head>
 <body>
-  <a id="back-to-blog" href="../../" title="返回个人博客">← 返回博客</a>
+  <div id="safe-area-probe" aria-hidden="true"></div>
+
+  <div id="top-utility-bar">
+    <button id="mobile-fullscreen-btn" class="util-btn" type="button" title="切换全屏" aria-label="切换全屏">全屏</button>
+    <a id="back-to-blog" class="util-btn" href="../../" title="返回个人博客">← 返回博客</a>
+  </div>
+
+  <div id="portrait-tip" role="status" aria-live="polite">
+    <span>📱 横屏体验更佳</span>
+    <button id="portrait-tip-close" type="button" aria-label="关闭提示" title="关闭提示">×</button>
+  </div>
 
   <div id="unity-container">
     <canvas id="unity-canvas" tabindex="-1"></canvas>
@@ -170,7 +301,7 @@
         <span id="progress-status">正在装载 3D 装甲战场...</span>
         <span id="progress-pct">0%</span>
       </div>
-      <div class="controls-hint">
+      <div class="controls-hint" id="controls-hint">
         W/S 前进倒车 · A/D 差速转向 · 鼠标 360° 瞄准 · 左键/空格开火<br>
         Shift/右键 炮手狙击镜 · V/Tab 高空侦察 · E 涡轮冲刺 · F11 全屏
       </div>
@@ -181,27 +312,212 @@
   <script src="Build/WebGL.loader.js"></script>
   <script>
     (function () {
+      var container = document.getElementById("unity-container");
       var canvas = document.getElementById("unity-canvas");
       var overlay = document.getElementById("loading-overlay");
       var fill = document.getElementById("progress-fill");
       var pct = document.getElementById("progress-pct");
       var statusEl = document.getElementById("progress-status");
       var errEl = document.getElementById("error-banner");
+      var hintEl = document.getElementById("controls-hint");
+      var probeEl = document.getElementById("safe-area-probe");
+      var fsBtn = document.getElementById("mobile-fullscreen-btn");
+      var portraitTip = document.getElementById("portrait-tip");
+      var portraitTipClose = document.getElementById("portrait-tip-close");
 
-      function resizeCanvas() {
-        canvas.style.width = window.innerWidth + "px";
-        canvas.style.height = window.innerHeight + "px";
+      // Prevent Chrome/Safari console interventions when Unity calls preventDefault on non-cancelable touch events
+      (function guardNonCancelablePreventDefault() {
+        var proto = window.Event && window.Event.prototype;
+        if (proto && typeof proto.preventDefault === "function") {
+          var origPD = proto.preventDefault;
+          proto.preventDefault = function () {
+            if (this && this.cancelable === false) return;
+            return origPD.apply(this, arguments);
+          };
+        }
+      })();
+
+      // 1. Track all WebAudio contexts so first touchstart/pointerdown unlocks audio cleanly on iOS/Android
+      var trackedAudioContexts = [];
+      (function patchAudioContext() {
+        var NativeAC = window.AudioContext || window.webkitAudioContext;
+        if (!NativeAC) return;
+        var WrappedAC = function () {
+          var ctx = new (Function.prototype.bind.apply(NativeAC, [null].concat(Array.prototype.slice.call(arguments))))();
+          trackedAudioContexts.push(ctx);
+          return ctx;
+        };
+        WrappedAC.prototype = NativeAC.prototype;
+        if (window.AudioContext) window.AudioContext = WrappedAC;
+        if (window.webkitAudioContext) window.webkitAudioContext = WrappedAC;
+      })();
+
+      function unlockWebAudio() {
+        for (var i = 0; i < trackedAudioContexts.length; i++) {
+          var ctx = trackedAudioContexts[i];
+          if (ctx && ctx.state === "suspended" && typeof ctx.resume === "function") {
+            try { ctx.resume().catch(function () {}); } catch (e) {}
+          }
+        }
       }
-      window.addEventListener("resize", resizeCanvas);
-      resizeCanvas();
+      window.addEventListener("touchstart", unlockWebAudio, { passive: true });
+      window.addEventListener("pointerdown", unlockWebAudio, { passive: true });
+      window.addEventListener("mousedown", unlockWebAudio, { passive: true });
 
-      // [P1-1] Safe PointerLock wrapper: swallow rejected Promises to guarantee 0 PageError
-      // and notify Unity when pointer lock exits (e.g. first Esc press) to trigger pause cleanly.
+      // 2. Device & touch detection with ?mobile=1 / ?mobile=0 override support
+      function detectMobileMode() {
+        try {
+          var params = new URLSearchParams(window.location.search || "");
+          var m = params.get("mobile");
+          if (m === "1" || m === "true") return true;
+          if (m === "0" || m === "false") return false;
+        } catch (e) {}
+        var coarse = false;
+        try { coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (e) {}
+        var touchPoints = (navigator.maxTouchPoints || 0) > 0 || ("ontouchstart" in window);
+        var ua = navigator.userAgent || "";
+        var uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet|HarmonyOS|MicroMessenger/i.test(ua);
+        var isIpadOS = (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1);
+        var smallTouch = touchPoints && Math.min(window.innerWidth || 9999, window.innerHeight || 9999) <= 1024;
+        return Boolean(uaMobile || isIpadOS || (coarse && touchPoints) || smallTouch);
+      }
+
+      var isMobile = detectMobileMode();
+      window.__IRON_IS_MOBILE__ = isMobile;
+
+      // Fullscreen capability check (gracefully hides on iOS Safari where Fullscreen API is unsupported)
+      var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1);
+      var canFullscreen = !isIOS && Boolean(
+        (document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+        (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)
+      );
+      window.__IRON_CAN_FULLSCREEN__ = canFullscreen;
+
+      if (isMobile) {
+        document.body.classList.add("mobile-mode");
+        if (canFullscreen) document.body.classList.add("can-fullscreen");
+        if (hintEl) {
+          hintEl.innerHTML =
+            "左手虚拟摇杆控制坦克移动与转向 · 右半屏滑动 360° 瞄准<br>" +
+            "右下角：开火（长按连发） · 开镜（4.0x狙击） · 冲刺 · 视角切换";
+        }
+      }
+
+      // 3. Fullscreen toggle for mobile button (zero errors if rejected/unsupported)
+      function isInFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+      function updateFullscreenBtnLabel() {
+        if (!fsBtn) return;
+        fsBtn.textContent = isInFullscreen() ? "退出" : "全屏";
+      }
+      if (fsBtn && canFullscreen) {
+        fsBtn.addEventListener("click", function () {
+          try {
+            if (isInFullscreen()) {
+              var exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+              if (exitFn) {
+                var r1 = exitFn.call(document);
+                if (r1 && typeof r1.catch === "function") r1.catch(function () {});
+              }
+            } else {
+              var reqFn = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+              if (reqFn) {
+                var r2 = reqFn.call(document.documentElement);
+                if (r2 && typeof r2.catch === "function") r2.catch(function () {});
+              }
+            }
+          } catch (e) {}
+        });
+        document.addEventListener("fullscreenchange", updateFullscreenBtnLabel);
+        document.addEventListener("webkitfullscreenchange", updateFullscreenBtnLabel);
+      }
+
+      // 4. Portrait suggestion banner (dismissible, auto-hides in landscape)
+      var portraitTipDismissed = false;
+      if (portraitTipClose) {
+        portraitTipClose.addEventListener("click", function () {
+          portraitTipDismissed = true;
+          portraitTip.classList.remove("visible");
+        });
+      }
+      function updatePortraitTip(w, h) {
+        if (!portraitTip) return;
+        var isPortrait = h > w;
+        if (isMobile && isPortrait && !portraitTipDismissed) {
+          portraitTip.classList.add("visible");
+        } else {
+          portraitTip.classList.remove("visible");
+        }
+      }
+
+      // 5. Dynamic visualViewport sizing & safe-area inset sync to Unity
+      function getSafeAreaFractions(vw, vh) {
+        if (!probeEl || vw <= 0 || vh <= 0) return [0, 0, 0, 0];
+        var cs = window.getComputedStyle(probeEl);
+        var t = (parseFloat(cs.paddingTop) || 0) / vh;
+        var r = (parseFloat(cs.paddingRight) || 0) / vw;
+        var b = (parseFloat(cs.paddingBottom) || 0) / vh;
+        var l = (parseFloat(cs.paddingLeft) || 0) / vw;
+        return [t, r, b, l];
+      }
+
+      function syncUnityEnvironment() {
+        if (!window.unityInstance) return;
+        var vv = window.visualViewport;
+        var vw = Math.round(vv ? vv.width : window.innerWidth);
+        var vh = Math.round(vv ? vv.height : window.innerHeight);
+        var insets = getSafeAreaFractions(vw, vh);
+        try {
+          window.unityInstance.SendMessage("GameRoot", "SetMobileMode", isMobile ? "1" : "0");
+          var csv = (isMobile ? "1" : "0") + "," + (canFullscreen ? "1" : "0") + "," +
+            insets[0].toFixed(4) + "," + insets[1].toFixed(4) + "," +
+            insets[2].toFixed(4) + "," + insets[3].toFixed(4);
+          window.unityInstance.SendMessage("GameRoot", "SetWebEnvironment", csv);
+        } catch (e) {}
+      }
+
+      function resizeViewport() {
+        var vv = window.visualViewport;
+        var w = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
+        var h = Math.max(1, Math.round(vv ? vv.height : window.innerHeight));
+        var ox = vv ? Math.round(vv.offsetLeft) : 0;
+        var oy = vv ? Math.round(vv.offsetTop) : 0;
+
+        container.style.left = ox + "px";
+        container.style.top = oy + "px";
+        container.style.width = w + "px";
+        container.style.height = h + "px";
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+
+        updatePortraitTip(w, h);
+        syncUnityEnvironment();
+      }
+      window.addEventListener("resize", resizeViewport);
+      window.addEventListener("orientationchange", function () {
+        setTimeout(resizeViewport, 80);
+        setTimeout(resizeViewport, 280);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", resizeViewport);
+        window.visualViewport.addEventListener("scroll", resizeViewport);
+      }
+      resizeViewport();
+
+      // Prevent pinch-zoom & double-tap zoom gestures on mobile Safari/Chrome
+      document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("gesturechange", function (e) { e.preventDefault(); }, { passive: false });
+
+      // 6. Safe PointerLock wrapper:
+      //    - On mobile: NEVER invoke requestPointerLock (prevents touch gesture disruption & browser rejection)
+      //    - On desktop: swallow rejected Promises and notify Unity on pointer lock release (single-Esc pause)
       (function installSafePointerLock() {
         var proto = window.HTMLCanvasElement && window.HTMLCanvasElement.prototype;
         if (proto && typeof proto.requestPointerLock === "function") {
           var origReq = proto.requestPointerLock;
           proto.requestPointerLock = function () {
+            if (isMobile) return undefined;
             try {
               var res = origReq.apply(this, arguments);
               if (res && typeof res.catch === "function") {
@@ -215,6 +531,7 @@
         }
         var wasLocked = false;
         document.addEventListener("pointerlockchange", function () {
+          if (isMobile) return;
           var isLocked = document.pointerLockElement === canvas;
           if (wasLocked && !isLocked) {
             if (window.unityInstance) {
@@ -228,6 +545,7 @@
         document.addEventListener("pointerlockerror", function () {});
       })();
 
+      // 7. Unity WebGL initialization (DPR capped at 2 for crisp visuals + mobile WebGL memory safety)
       var config = {
         dataUrl: "Build/WebGL.data.unityweb",
         frameworkUrl: "Build/WebGL.framework.js.unityweb",
@@ -249,6 +567,7 @@
         else statusEl.textContent = "正在初始化 3D 渲染管线...";
       }).then(function (unityInstance) {
         window.unityInstance = unityInstance;
+        syncUnityEnvironment();
         fill.style.width = "100%";
         pct.textContent = "100%";
         statusEl.textContent = "准备就绪！";
