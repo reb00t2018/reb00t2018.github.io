@@ -313,7 +313,7 @@
 
   <script>
     (function () {
-      var OSS_BUILD_BASE = "https://reb00t-test.oss-cn-guangzhou.aliyuncs.com/games/tank-battle-3d/7d15873e0a/Build";
+      var OSS_BUILD_BASE = "https://reb00t-test.oss-cn-guangzhou.aliyuncs.com/games/tank-battle-3d/8be53b781d/Build";
       var LOCAL_BUILD_BASE = "Build";
       var LOADER_FILE = "WebGL.loader.js";
       var DATA_FILE = "WebGL.data.unityweb";
@@ -473,13 +473,16 @@
       function syncUnityEnvironment() {
         if (!window.unityInstance) return;
         var vv = window.visualViewport;
-        var vw = Math.round(vv ? vv.width : window.innerWidth);
-        var vh = Math.round(vv ? vv.height : window.innerHeight);
+        var vw = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
+        var vh = Math.max(1, Math.round(vv ? vv.height : window.innerHeight));
+        var dpr = Math.max(1, window.devicePixelRatio || 1);
         var insets = getSafeAreaFractions(vw, vh);
+        window.__IRON_VIEWPORT__ = { cssW: vw, cssH: vh, dpr: dpr, insets: insets };
         try {
           var csv = (isMobile ? "1" : "0") + "," + (canFullscreen ? "1" : "0") + "," +
             insets[0].toFixed(4) + "," + insets[1].toFixed(4) + "," +
-            insets[2].toFixed(4) + "," + insets[3].toFixed(4);
+            insets[2].toFixed(4) + "," + insets[3].toFixed(4) + "," +
+            vw + "," + vh + "," + dpr.toFixed(3);
           window.unityInstance.SendMessage("GameRoot", "SetWebEnvironment", csv);
         } catch (e) {}
       }
@@ -505,6 +508,7 @@
       window.addEventListener("orientationchange", function () {
         setTimeout(resizeViewport, 80);
         setTimeout(resizeViewport, 280);
+        setTimeout(resizeViewport, 520);
       });
       if (window.visualViewport) {
         window.visualViewport.addEventListener("resize", resizeViewport);
