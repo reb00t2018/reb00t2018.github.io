@@ -469,7 +469,6 @@
         var vh = Math.round(vv ? vv.height : window.innerHeight);
         var insets = getSafeAreaFractions(vw, vh);
         try {
-          window.unityInstance.SendMessage("GameRoot", "SetMobileMode", isMobile ? "1" : "0");
           var csv = (isMobile ? "1" : "0") + "," + (canFullscreen ? "1" : "0") + "," +
             insets[0].toFixed(4) + "," + insets[1].toFixed(4) + "," +
             insets[2].toFixed(4) + "," + insets[3].toFixed(4);
