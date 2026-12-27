@@ -304,8 +304,8 @@
         <span id="progress-pct">0%</span>
       </div>
       <div class="controls-hint" id="controls-hint">
-        W/S 前进倒车 · A/D 差速转向 · Q/E 左右横移 · 鼠标 360° 瞄准 · 左键/空格开火<br>
-        Shift/右键 炮手狙击镜 · V/Tab 高空侦察 · F 涡轮冲刺 · F11 全屏
+        W/A/S/D 上下左右移动（相对镜头） · 鼠标 360° 瞄准 · 左键/空格开火<br>
+        Shift/右键 炮手狙击镜 · V/Tab 高空侦察 · E 涡轮冲刺 · F11 全屏
       </div>
       <div id="error-banner"></div>
     </div>
@@ -313,7 +313,7 @@
 
   <script>
     (function () {
-      var OSS_BUILD_BASE = "https://reb00t-test.oss-cn-guangzhou.aliyuncs.com/games/tank-battle-3d/06a914f7eb/Build";
+      var OSS_BUILD_BASE = "https://reb00t-test.oss-cn-guangzhou.aliyuncs.com/games/tank-battle-3d/a34fbb0e23/Build";
       var LOCAL_BUILD_BASE = "Build";
       var LOADER_FILE = "WebGL.loader.js";
       var DATA_FILE = "WebGL.data.unityweb";
@@ -406,7 +406,7 @@
         if (canFullscreen) document.body.classList.add("can-fullscreen");
         if (hintEl) {
           hintEl.innerHTML =
-            "左手摇杆控制前进/倒车/转向，上方【左移/右移】横移闪避 · 右半屏滑动 360° 瞄准<br>" +
+            "左手虚拟摇杆 360° 自由移动 · 右半屏滑动 360° 瞄准<br>" +
             "右下角：开火（长按连发） · 开镜（4.0x狙击） · 冲刺 · 视角切换";
         }
       }
