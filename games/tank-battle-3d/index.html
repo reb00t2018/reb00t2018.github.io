@@ -6,6 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>钢铁先锋 3D — 3A 坦克大战</title>
+  <link rel="preconnect" href="https://reb00t-test.oss-cn-guangzhou.aliyuncs.com" crossorigin>
+  <link rel="dns-prefetch" href="https://reb00t-test.oss-cn-guangzhou.aliyuncs.com">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b121c'/%3E%3Cpath d='M12 36h40v12H12z' fill='%23e7a63e'/%3E%3Crect x='20' y='22' width='22' height='14' rx='3' fill='%235ad2ff'/%3E%3Crect x='36' y='26' width='20' height='5' rx='2' fill='%23ffd46b'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -309,9 +311,15 @@
     </div>
   </div>
 
-  <script src="Build/WebGL.loader.js"></script>
   <script>
     (function () {
+      var OSS_BUILD_BASE = "https://reb00t-test.oss-cn-guangzhou.aliyuncs.com/games/tank-battle-3d/7d15873e0a/Build";
+      var LOCAL_BUILD_BASE = "Build";
+      var LOADER_FILE = "WebGL.loader.js";
+      var DATA_FILE = "WebGL.data.unityweb";
+      var FRAMEWORK_FILE = "WebGL.framework.js.unityweb";
+      var CODE_FILE = "WebGL.wasm.unityweb";
+
       var container = document.getElementById("unity-container");
       var canvas = document.getElementById("unity-canvas");
       var overlay = document.getElementById("loading-overlay");
@@ -544,27 +552,100 @@
         document.addEventListener("pointerlockerror", function () {});
       })();
 
-      // 7. Unity WebGL initialization (DPR capped at 2 for crisp visuals + mobile WebGL memory safety)
-      var config = {
-        dataUrl: "Build/WebGL.data.unityweb",
-        frameworkUrl: "Build/WebGL.framework.js.unityweb",
-        codeUrl: "Build/WebGL.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "reb00t",
-        productName: "IronVanguard3D",
-        productVersion: "1.0.0",
-        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
-        matchWebGLToCanvasSize: true
-      };
+      // 7. Unity WebGL initialization with Aliyun OSS primary + automatic local Build/ fallback
+      //    Supports ?cdn=0 to force local relative Build/ source for debugging.
+      function isCdnDisabled() {
+        try {
+          var params = new URLSearchParams(window.location.search || "");
+          var c = params.get("cdn");
+          return c === "0" || c === "false";
+        } catch (e) {
+          return false;
+        }
+      }
 
-      createUnityInstance(canvas, config, function (progress) {
+      function loadScript(src, crossOrigin, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          var script = document.createElement("script");
+          var done = false;
+          var timer = setTimeout(function () {
+            if (done) return;
+            done = true;
+            script.onload = script.onerror = null;
+            reject(new Error("Script load timeout: " + src));
+          }, timeoutMs || 15000);
+
+          script.async = true;
+          if (crossOrigin) script.crossOrigin = "anonymous";
+          script.onload = function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            resolve();
+          };
+          script.onerror = function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            reject(new Error("Script load failed: " + src));
+          };
+          script.src = src;
+          document.body.appendChild(script);
+        });
+      }
+
+      function buildUnityConfig(baseUrl, isOss) {
+        return {
+          dataUrl: baseUrl + "/" + DATA_FILE,
+          frameworkUrl: baseUrl + "/" + FRAMEWORK_FILE,
+          codeUrl: baseUrl + "/" + CODE_FILE,
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "reb00t",
+          productName: "IronVanguard3D",
+          productVersion: "1.0.0",
+          devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          matchWebGLToCanvasSize: true,
+          cacheControl: function (url) {
+            if (isOss && url === baseUrl + "/" + DATA_FILE) return "immutable";
+            return (url === baseUrl + "/" + DATA_FILE || /\.bundle/.test(url)) ? "must-revalidate" : "no-store";
+          }
+        };
+      }
+
+      function onUnityProgress(progress) {
         var p = Math.round(progress * 100);
         fill.style.width = p + "%";
         pct.textContent = p + "%";
         if (p < 35) statusEl.textContent = "正在加载 WebAssembly 核心...";
         else if (p < 85) statusEl.textContent = "正在装载 PBR 模型与战场资源...";
         else statusEl.textContent = "正在初始化 3D 渲染管线...";
-      }).then(function (unityInstance) {
+      }
+
+      function startFromSource(baseUrl, isOss) {
+        window.__IRON_ASSET_SOURCE__ = isOss ? "oss" : "local";
+        window.__IRON_ASSET_BASE__ = baseUrl;
+        var ensureLoader = (typeof window.createUnityInstance === "function" && !isOss)
+          ? Promise.resolve()
+          : loadScript(baseUrl + "/" + LOADER_FILE, isOss, 15000);
+        return ensureLoader.then(function () {
+          if (typeof window.createUnityInstance !== "function") {
+            throw new Error("createUnityInstance unavailable after loading " + baseUrl + "/" + LOADER_FILE);
+          }
+          return window.createUnityInstance(canvas, buildUnityConfig(baseUrl, isOss), onUnityProgress);
+        });
+      }
+
+      var useOss = Boolean(OSS_BUILD_BASE) && !isCdnDisabled();
+      var bootPromise = useOss
+        ? startFromSource(OSS_BUILD_BASE, true).catch(function () {
+            fill.style.width = "0%";
+            pct.textContent = "0%";
+            statusEl.textContent = "主源连接异常，正在切换备用源加载...";
+            return startFromSource(LOCAL_BUILD_BASE, false);
+          })
+        : startFromSource(LOCAL_BUILD_BASE, false);
+
+      bootPromise.then(function (unityInstance) {
         window.unityInstance = unityInstance;
         syncUnityEnvironment();
         fill.style.width = "100%";
