@@ -417,27 +417,33 @@
         if (!fsBtn) return;
         fsBtn.textContent = isInFullscreen() ? "退出" : "全屏";
       }
+      function toggleWebFullscreen() {
+        if (!canFullscreen) return;
+        try {
+          var target = isInFullscreen() ? document : document.documentElement;
+          var toggleFn = isInFullscreen()
+            ? (document.exitFullscreen || document.webkitExitFullscreen)
+            : (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+          if (toggleFn) {
+            var pending = toggleFn.call(target);
+            if (pending && typeof pending.catch === "function") pending.catch(function () {});
+          }
+        } catch (e) {}
+      }
       if (fsBtn && canFullscreen) {
-        fsBtn.addEventListener("click", function () {
-          try {
-            if (isInFullscreen()) {
-              var exitFn = document.exitFullscreen || document.webkitExitFullscreen;
-              if (exitFn) {
-                var r1 = exitFn.call(document);
-                if (r1 && typeof r1.catch === "function") r1.catch(function () {});
-              }
-            } else {
-              var reqFn = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
-              if (reqFn) {
-                var r2 = reqFn.call(document.documentElement);
-                if (r2 && typeof r2.catch === "function") r2.catch(function () {});
-              }
-            }
-          } catch (e) {}
-        });
+        fsBtn.addEventListener("click", toggleWebFullscreen);
         document.addEventListener("fullscreenchange", updateFullscreenBtnLabel);
         document.addEventListener("webkitfullscreenchange", updateFullscreenBtnLabel);
       }
+      // Request fullscreen inside the trusted key gesture; Unity's later frame can defer it.
+      // Capture before Unity's input listeners so a second deferred toggle is not queued.
+      window.addEventListener("keydown", function (event) {
+        if (event.code !== "F11" && event.key !== "F11" && event.keyCode !== 122) return;
+        if (!canFullscreen) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) toggleWebFullscreen();
+      }, true);
 
       // 4. Portrait suggestion banner (dismissible, auto-hides in landscape)
       var portraitTipDismissed = false;
