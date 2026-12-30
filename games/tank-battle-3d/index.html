@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>钢铁先锋 3D V2.0 — 旗舰 3A 坦克大战</title>
+  <title>钢铁先锋 3D V2.1 — 装甲作战指挥系统</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b121c'/%3E%3Cpath d='M12 36h40v12H12z' fill='%23e7a63e'/%3E%3Crect x='20' y='22' width='22' height='14' rx='3' fill='%235ad2ff'/%3E%3Crect x='36' y='26' width='20' height='5' rx='2' fill='%23ffd46b'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -270,6 +270,16 @@
       .loader-sub { margin-bottom: 12px; }
       .controls-hint { margin-top: 10px; padding-top: 8px; }
     }
+      .loader-card { border-radius: 2px; border-color: #58616b; border-top: 1px solid #f2a93b; background: linear-gradient(120deg,#1b222bf2,#0f141af5); box-shadow: 0 18px 60px #0008; }
+    .loader-emblem { color: #42d7f5; font-weight: 500; letter-spacing: 2px; }
+    .loader-title { color: #e5e9ed; font-weight: 600; }
+    .progress-track { height: 3px; border-radius: 0; background: #080c10; }
+    .progress-fill { background: #f2a93b; box-shadow: none; }
+    .util-btn { border-radius: 2px; background: #0f141acc; border-color: #53606b; box-shadow: none; }
+    body.mobile-mode .util-btn { border-radius: 2px; }
+    #unity-canvas:focus { outline: none; }
+    .util-btn:hover { border-color: #42d7f5; }
+    .util-btn:active { transform: translateY(1px); }
   </style>
 </head>
 <body>
@@ -291,7 +301,7 @@
 
   <div id="loading-overlay">
     <div class="loader-card">
-      <div class="loader-emblem">IRON VANGUARD 3D V2.0 · UNITY ENGINE</div>
+      <div class="loader-emblem">IRON VANGUARD / FIRE CONTROL V2.1</div>
       <div class="loader-title">钢铁先锋 3D</div>
       <div class="loader-sub">50m 开阔写实战场 · 3D 立体军工界面 · 真 3D 装甲战火</div>
       <div class="progress-track">
@@ -311,7 +321,7 @@
 
   <script>
     (function () {
-      var OSS_BUILD_BASE = "https://reb00t-test.oss-cn-guangzhou.aliyuncs.com/games/tank-battle-3d/v2-93f8c137-83f4a3da83/Build";
+      var OSS_BUILD_BASE = "https://reb00t-test.oss-cn-guangzhou.aliyuncs.com/games/tank-battle-3d/v2.1-ui-20261230-c87714a82509/Build";
       var LOCAL_BUILD_BASE = "Build";
       var LOADER_FILE = "WebGL.loader.js";
       var DATA_FILE = "WebGL.data.unityweb";
