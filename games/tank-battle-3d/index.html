@@ -5,9 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>钢铁先锋 3D V2.1 — 装甲作战指挥系统</title>
+  <title>钢铁先锋 3D V2.2 — 装甲作战指挥系统</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b121c'/%3E%3Cpath d='M12 36h40v12H12z' fill='%23e7a63e'/%3E%3Crect x='20' y='22' width='22' height='14' rx='3' fill='%235ad2ff'/%3E%3Crect x='36' y='26' width='20' height='5' rx='2' fill='%23ffd46b'/%3E%3C/svg%3E">
   <style>
+    @font-face { font-family: IronSC; src: url("IronSC.ttf") format("truetype"); font-display: swap; }
+    #iron-auth { position:fixed; inset:0; z-index:12000; display:none; overflow:auto; touch-action:pan-y; background:#070c12ed; padding:16px; align-items:center; justify-content:center; }
+    #iron-auth.open { display:flex; }
+    #iron-auth form { width:min(520px,100%); margin:auto; padding:20px; border:1px solid #647380; border-top:2px solid #f2a93b; background:linear-gradient(120deg,#1b222b,#0f141a); box-shadow:0 18px 60px #0008; }
+    #iron-auth h2 { font-size:22px; color:#f2a93b; margin-bottom:12px; }
+    #iron-auth p { color:#c2d0da; font-size:14px; line-height:1.6; }
+    #iron-auth label { display:block; margin:10px 0 4px; font-size:16px; }
+    #iron-auth input { width:100%; height:48px; padding:10px; border:1px solid #647380; background:#080e15; color:#fff; font:18px IronSC,sans-serif; user-select:text; -webkit-user-select:text; touch-action:manipulation; }
+    #iron-auth .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    #iron-auth button { flex:1; min-width:90px; min-height:44px; padding:8px; border:1px solid #647380; background:#17232f; color:#e7eef4; font:16px IronSC,sans-serif; touch-action:manipulation; }
+    #iron-auth button:focus-visible,#iron-auth input:focus { outline:2px solid #42d7f5; }
+
     :root {
       --sat: env(safe-area-inset-top, 0px);
       --sar: env(safe-area-inset-right, 0px);
@@ -28,7 +40,7 @@
       overscroll-behavior: none;
       touch-action: none;
       background: radial-gradient(circle at 50% 35%, #1d2530 0%, #0b0f14 70%, #06080b 100%);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: IronSC, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       color: #eef3f8;
       user-select: none;
       -webkit-user-select: none;
@@ -107,8 +119,8 @@
       transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     body.mobile-mode .util-btn {
-      min-height: 40px;
-      min-width: 40px;
+      min-height: 44px;
+      min-width: 44px;
       padding: 0 12px;
       border-radius: 8px;
       font-size: 13px;
@@ -156,8 +168,8 @@
       display: inline-flex;
     }
     #portrait-tip-close {
-      width: 32px;
-      height: 32px;
+      width: 44px;
+      height: 44px;
       border: none;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.12);
@@ -283,6 +295,15 @@
   </style>
 </head>
 <body>
+  <div id="iron-auth" role="dialog" aria-modal="true" aria-labelledby="iron-auth-title">
+    <form id="iron-auth-form" autocomplete="off">
+      <h2 id="iron-auth-title">指挥官身份验证</h2>
+      <p>昵称支持中文。口令仅用于本次请求。未配置服务时继续使用本地档案。</p>
+      <label for="iron-nickname">昵称</label><input id="iron-nickname" name="nickname" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="iron-password">口令</label><input id="iron-password" name="password" type="password" minlength="6" maxlength="128" autocomplete="off">
+      <div class="actions"><button type="submit" data-action="login">登录</button><button type="submit" data-action="register">注册</button><button type="submit" data-action="guest-upgrade">游客绑定</button><button type="button" id="iron-auth-cancel">返回</button></div>
+    </form>
+  </div>
   <div id="safe-area-probe" aria-hidden="true"></div>
 
   <div id="top-utility-bar">
@@ -301,7 +322,7 @@
 
   <div id="loading-overlay">
     <div class="loader-card">
-      <div class="loader-emblem">IRON VANGUARD / FIRE CONTROL V2.1</div>
+      <div class="loader-emblem">IRON VANGUARD / FIRE CONTROL V2.2</div>
       <div class="loader-title">钢铁先锋 3D</div>
       <div class="loader-sub">50m 开阔写实战场 · 3D 立体军工界面 · 真 3D 装甲战火</div>
       <div class="progress-track">
@@ -321,7 +342,22 @@
 
   <script>
     (function () {
-      var OSS_BUILD_BASE = "https://reb00t-test.oss-cn-guangzhou.aliyuncs.com/games/tank-battle-3d/v2.1-ui-20261230-c87714a82509/Build";
+      var authSheet = document.getElementById("iron-auth");
+      var authPassword = document.getElementById("iron-password");
+      window.ironAuthOpen = function () { authSheet.classList.add("open"); document.getElementById("iron-nickname").focus(); };
+      window.ironAuthClose = function () { authPassword.value = ""; authSheet.classList.remove("open"); if (window.unityInstance) window.unityInstance.SendMessage("GameRoot", "WebAuthClosed", ""); };
+      document.getElementById("iron-auth-cancel").onclick = window.ironAuthClose;
+      document.getElementById("iron-auth-form").onsubmit = function(event) {
+        event.preventDefault();
+        var action = event.submitter ? event.submitter.dataset.action : "login";
+        var payload = JSON.stringify({nickname:document.getElementById("iron-nickname").value,password:authPassword.value,action:action});
+        authPassword.value = "";
+        if (window.unityInstance) window.unityInstance.SendMessage("GameRoot", "WebCredentials", payload);
+        payload = ""; window.ironAuthClose();
+      };
+      ["keydown","keyup","keypress"].forEach(function(type) { window.addEventListener(type,function(event) { if(authSheet.classList.contains("open")) event.stopImmediatePropagation(); },true); });
+      // Only a verified V2.2 namespace with these exact build filenames may be inserted.
+      var OSS_BUILD_BASE = "https://reb00t-test.oss-cn-guangzhou.aliyuncs.com/games/tank-battle-3d/v2.2-20270101-7736c6073841/Build";
       var LOCAL_BUILD_BASE = "Build";
       var LOADER_FILE = "WebGL.loader.js";
       var DATA_FILE = "WebGL.data.unityweb";
@@ -620,7 +656,7 @@
           streamingAssetsUrl: "StreamingAssets",
           companyName: "reb00t",
           productName: "IronVanguard3D",
-          productVersion: "2.0.0",
+          productVersion: "2.2.0",
           devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
           matchWebGLToCanvasSize: true,
           cacheControl: function (url) {
